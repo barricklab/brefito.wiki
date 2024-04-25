@@ -1,5 +1,3 @@
-# Installation
-
 Clone the repository and change to the main directory
 ```
 git clone https://github.com/barricklab/brefito.git
