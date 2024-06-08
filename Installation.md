@@ -1,30 +1,49 @@
-Clone the repository and change to the main directory
-```
+## Installing _brefito_
+
+To install _brefito_, you will first want to install _conda_ and _mamba_. You will also need _git_ installed in your environment.
+
+To begin, clone the _brefito_ repository and change into the new code directory:
+```bash
 git clone https://github.com/barricklab/brefito.git
 cd brefito
 ```
 
-Install conda and mamba.
+Then, create a new _conda_ environment for _brefito_ that includes its requirements.
 
-Then, create an environment for _brefito_ thet includes its requirements and install it in this environment.
-
-```
+```bash
 mamba env create -f environment.yml
 conda activate brefito
+```
+
+Finally install _brefito_ in this environment.
+```bash
 pip install .
 ```
 
 Now you should be able to run the _brefito_ script and see the help like this!
-```
+```bash
 brefito
 ```
 
-It's also *highly recommended* that you set up a common location for snakemake to store conda environments. Otherwise it will re-install each environment in each working directory you use, which is slow and wastes disk space! To do so, set this environment variable in your startup script (`~/.bashrc`, `~/.zshrc`, etc.) to something like this:
-```
-export SNAKEMAKE_CONDA_PREFIX=$HOME/snakemake_conda_envs
+## Keeping _brefito_ up to data with an editable install
+
+If you are developing for _brefito_ (editing its code) or a just a user who always wants access to the newest version for the latest features and bug-fixes, it's easiest to do an **editable install**. 
+
+If you set things up this way then, you won't need to keep running `pip install` each time you edit or update the code!
+
+To set things up this way, add the `--editable` flag to your `pip install` command. 
+```bash
+pip install --editable .
 ```
 
-If you are developing for _brefito_, it's easiest to do an editable install. In this case, you won't need to keep installing each time you edit the code!
+You can then update the code to the latest version anytime by running this command from inside the `brefito` directory created by `git clone`.
+```bash
+git pull
 ```
-pip install --editable .
+
+## Snakemake Conda environment management
+
+If you are on a machine with limited hard drive space or internet connectivity, you may want to set up a common location for _snakemake_ to store conda environments. Otherwise it will re-install each environment in each working directory in which you run _brefito_, which can be slow and waste disk space! To do so, set this environment variable in your startup script (`~/.bashrc`, `~/.zshrc`, etc.) to something like this:
+```bash
+export SNAKEMAKE_CONDA_PREFIX=$HOME/snakemake_conda_envs
 ```
