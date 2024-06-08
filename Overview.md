@@ -22,7 +22,7 @@ _brefito_ has several options that are pass-throughs to Snakemake.
   --notemp
 ```
 
-These can allow you to globally change certain resources or configuration variables specific to certain workflow. They can also allow you to resume and control execution after failed/interrupted runs. They are explained in the (Snakemake documentation)[https://snakemake.readthedocs.io/en/stable/].
+These can allow you to globally change certain resources or configuration variables specific to certain workflow. They can also allow you to resume and control execution after failed/interrupted runs. They are explained in the [Snakemake documentation](https://snakemake.readthedocs.io).
 
 ## Specifying Input Data Using a CSV file
 
