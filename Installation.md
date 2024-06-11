@@ -2,13 +2,13 @@
 
 To install _brefito_, you will first want to install _conda_ and _mamba_. You will also need _git_ installed in your environment.
 
-To begin, clone the _brefito_ repository and change into the new code directory:
+To begin, navigate to a location where you permanently store downloaded code on your machine. Then, clone the _brefito_ repository and change into the new code directory:
 ```bash
 git clone https://github.com/barricklab/brefito.git
 cd brefito
 ```
 
-Then, create a new _conda_ environment for _brefito_ that includes its requirements.
+Next, create a new _conda_ environment for _brefito_ that includes its requirements.
 
 ```bash
 mamba env create -f environment.yml
