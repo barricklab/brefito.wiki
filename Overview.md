@@ -59,7 +59,7 @@ Valid values for `type are:
 | `reference` | reference sequence file in FASTA, GBK, or GFF3 format |
 | `illumina` or `illumina-SE`  | Gzipped FASTQ of single-end (unpaired) Illumina reads   |
 | `illumina-R1` or `illumina-R2`  | Gzipped FASTQ of read 1 or read 2, respectively, for paired-end Illumina reads. You must have both an R1 and R2 entry, if using these types. |
-| `illumina-paired` or `illumina-PE`  |  Two gzipped FASTQ of read 1 and read 2, respectively. You must use `{1|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs. |
+| `illumina-paired` or `illumina-PE`  |  Two gzipped FASTQ of read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs. |
 | `nanopore`  | Gzipped FASTQ of Oxford nanopore long sequencing reads |
 
 ### Settings
