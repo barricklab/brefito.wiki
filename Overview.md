@@ -13,8 +13,8 @@ Providing any `sample` parameters will restrict running the workflow to just tho
 _brefito_ has several options that are pass-throughs to Snakemake.
 
 ```
-  --config CONFIG
-  --resources RESOURCES
+  --config NAME=VALUE
+  --resources NAME=VALUE
   --rerun-incomplete
   --unlock
   --keep-going
@@ -29,8 +29,6 @@ These can allow you to globally change certain resources or configuration variab
 Each line in the input file specifies a sample and a reference or read file or program option associated with that sample.
 
 By default _brefito_ looks for and uses the file `data.csv` in the current directory, but you can ask it to use a different CSV settings file adding this to
-
-
 
 Here's an example of a `data.csv` file:
 ```
@@ -58,7 +56,7 @@ Valid values for `type are:
 | ------------- | ------------- |
 | `reference` | reference sequence file in FASTA, GBK, or GFF3 format |
 | `illumina` or `illumina-SE`  | Gzipped FASTQ of single-end (unpaired) Illumina reads   |
-| `illumina-R1` or `illumina-R2`  | Gzipped FASTQ of read 1 or read 2, respectively, for paired-end Illumina reads. You must have both an R1 and R2 entry, if using these types. |
+| `illumina-R1` or `illumina-R2`  | Gzipped FASTQ of read 1 or read 2, respectively, for paired-end Illumina reads. You must have both an R1 and R2 entry for a sample, if using these types. |
 | `illumina-paired` or `illumina-PE`  |  Two gzipped FASTQ of read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs. |
 | `nanopore`  | Gzipped FASTQ of Oxford nanopore long sequencing reads |
 
@@ -76,6 +74,8 @@ File locations settings are treated in different ways depending on their prefixe
 | `/absolute/path` | Local symlink created to file |
 
 See the `examples` directory of the repository for `data.csv` files you can use for testing and as templates.
+
+For the common use case in which you already have all of the input files downloaded to your machine, you can put them in an `input` directory with your main `run` directory and then specify the relative paths as `input/reference.gbff`, `input/sample1.fastq.gz` etc. in the `data.csv` file located in your `run` directory.
 
 ## Using a different directory of reference sequences
 
