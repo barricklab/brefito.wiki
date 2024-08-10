@@ -47,10 +47,26 @@ Runs `breseq` using the reference files and trimmed read files.
 Inputs: data.csv
 Outputs: breseq-references/data, breseq-references/html, breseq-references/gd 
 Options: <same options as download-data>
-         --config breseq_options="<breseq_options>
+         --config BRESEQ_OPTIONS="<breseq_options>"
             Options that get passed to breseq
-         --config no_default_breseq_options=<bool>
+         --config BRESEQ_THREADS=<int>
+            Override the default number of threads for each breseq job.
+         --config No_DEFAULT_BRESEQ_OPTIONS=<bool>
             Don't pass the default option of -x to breseq when using nanopore reads
+```
+
+### `brefito tabulate-ssrs-breseq`
+
+Runs `breseq` using the reference files and trimmed read files. Then runs `breseq CL-TABULATE` on the aligned reads to create a CSV file that counts how many reads have different numbers of bases in each mononucleotide repeat with at least a certain minimum length in the reference file.
+
+```
+Inputs: data.csv
+Outputs: breseq-references/ssrs
+Options: <same options as download-data>
+         --config ssr_minimum_length=<int>
+            Minimum length (--minimum-length) parameter passed to `breseq CL-TABULATE`
+         --config ssr_strict_mode=<bool>
+            Pass the `--strict` parameter to `breseq CL-TABULATE`.
 ```
 
 ### `brefito compare-mutations-breseq`
