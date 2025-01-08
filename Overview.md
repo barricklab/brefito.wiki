@@ -50,15 +50,15 @@ Currently, you can use the `*` wildcard name for sample when you want a file to 
 
 The value in the `type` column tells _brefito_ how to interpret the `setting` column.
 
-Valid values for `type are:
+Valid values for `type` are:
 
 | Type  | Description |
 | ------------- | ------------- |
-| `reference` | reference sequence file in FASTA, GBK, or GFF3 format |
-| `illumina` or `illumina-SE`  | Gzipped FASTQ of single-end (unpaired) Illumina reads   |
-| `illumina-R1` or `illumina-R2`  | Gzipped FASTQ of read 1 or read 2, respectively, for paired-end Illumina reads. You must have both an R1 and R2 entry for a sample, if using these types. |
-| `illumina-paired` or `illumina-PE`  |  Two gzipped FASTQ of read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs. |
-| `nanopore`  | Gzipped FASTQ of Oxford nanopore long sequencing reads |
+| `reference` | Location of reference sequence file. |
+| `illumina` or `illumina-SE`  | Location of a file with single-end (unpaired) Illumina reads.   |
+| `illumina-R1` or `illumina-R2`  | Location of a file with read 1 or read 2, respectively, for a set of paired-end Illumina reads. You must have both an R1 and R2 entry for a sample, if using these types. |
+| `illumina-paired` or `illumina-PE`  |  Locations of two files with read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs. |
+| `nanopore`  | Location of a file with Oxford nanopore long sequencing reads. |
 
 ### Settings
 
@@ -76,6 +76,12 @@ File locations settings are treated in different ways depending on their prefixe
 See the `examples` directory of the repository for `data.csv` files you can use for testing and as templates.
 
 For the common use case in which you already have all of the input files downloaded to your machine, you can put them in an `input` directory with your main `run` directory and then specify the relative paths as `input/reference.gbff`, `input/sample1.fastq.gz` etc. in the `data.csv` file located in your `run` directory.
+
+### File names and types
+
+**Read files** must be in gzipped FASTQ format and have filenames of the form `*.fastq.gz`. 
+
+**Reference files** can be in FASTA (`*.fasta`, `*.fna`, `*.fa` filenames), GenBank (`*.genbank`, `*.gbk`, `*.gb` filenames), or GFF3 (`*.gff`, `*.gff3` filenames) format. Workflows that require FASTA files will generally automatically convert from the other formats.
 
 ## Using a different directory of reference sequences
 
