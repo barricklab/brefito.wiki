@@ -132,3 +132,30 @@ Inputs: data.csv, references
 Outputs: annotated-references
 Options: <same options as download-data>
 ```
+## Assembling genomes with Autocycler
+
+### Requirements
+
+- [Autocycler](https://github.com/rrwick/Autocycler) is not available on bioconda. Download the release for your OS from the Autocycler GitHub. 
+- DO NOT download the binary into the `brefito` folder. This interferes with the execution of Snakemake.
+- Add the path to the folder that contains the `autocycler` binary to your $PATH variable.
+- Clone the Autocycler repository anywhere on your system. DO NOT clone it into the `brefito` folder.
+
+```
+git clone https://github.com/rrwick/Autocycler.git
+```
+- Add the path to the `scripts/` folder of this repository to your $PATH.
+
+### `brefito autocycler-resolve-combine`
+
+Use autocycler to generate a consensus assembly for each sample. 
+
+```
+Inputs: data.csv
+Outputs: autocycler/{sample}/output/consensus_assembly.fasta
+Options: --config genome_size=<int> 
+         required step to supply estimated genome size (eg: 4600000)
+```
+
+
+
