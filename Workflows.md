@@ -146,7 +146,7 @@ git clone https://github.com/rrwick/Autocycler.git
 ```
 - Add the path to the `scripts/` folder of this repository to your $PATH.
 
-### `brefito autocycler-resolve-combine`
+### `brefito autocycler-assemble`
 
 Use autocycler to generate a consensus assembly for each sample. 
 
