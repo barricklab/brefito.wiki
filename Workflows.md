@@ -93,6 +93,8 @@ Options: <same options as predict-mutations-breseq>
 
 Uses `gdtools` from _breseq_ to apply the GenomeDiff files in `genome_diff` to generate updated reference genomes that include those mutations. One GenomeDiff file is expected per sample with the `*.gd` file ending. These could be copied from a `breseq-*/gd` directory and then manually edited to curate the mutations they describe.
 
+Note: Currently, this only works for the reference file in gff3 format. It will fail if you provide it with a gbk or fasta format reference file.
+
 ```
 Inputs: data.csv, genome-diffs/*.gd
 Outputs: mutants
