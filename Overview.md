@@ -72,7 +72,7 @@ File locations settings are treated in different ways depending on their prefixe
 | `lftp@<bookmark>://<path>` | Downloaded using lftp. This option can be used to download files from a private server if you set up a bookmark that has access. |
 | `relative/path`  | Local symlink created to file |
 | `/absolute/path` | Local symlink created to file |
-| `SRRXXXXXX` | NCBI SRA run accession number. Eg: SRR2588645 | 
+| `sra://SRRXXXXXX` | NCBI SRA run accession number downloaded with sratools. Eg: SRR2588645 | 
 
 See the `examples` directory of the repository for `data.csv` files you can use for testing and as templates.
 
