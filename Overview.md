@@ -57,7 +57,7 @@ Valid values for `type` are:
 | `reference` | Location of reference sequence file. |
 | `illumina` or `illumina-SE`  | Location of a file with single-end (unpaired) Illumina reads.   |
 | `illumina-R1` or `illumina-R2`  | Location of a file with read 1 or read 2, respectively, for a set of paired-end Illumina reads. You must have both an R1 and R2 entry for a sample, if using these types. |
-| `illumina-paired` or `illumina-PE`  |  Locations of two files with read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs. |
+| `illumina-paired` or `illumina-PE`  |  Locations of two files with read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs unless downloading an SRA run using sra-tools. |
 | `nanopore`  | Location of a file with Oxford nanopore long sequencing reads. |
 
 ### Settings
@@ -66,13 +66,13 @@ File locations settings are treated in different ways depending on their prefixe
 
 | Prefix/Path  | Second Header |
 | ------------- | ------------- |
-| `ftp://<url>`  | Downloaded using wget. Can only be used when anonymous login allowed.  |
 | `http://<url>`  | Downloaded using wget   |
 | `https://<url>`  | Downloaded using wget   |
+| `sra://SRRXXXXXX` | Downloaded using sra-tools. An accession number to a **run** in the NCBI SRA must be provided. Ex: SRR2588645 | 
+| `ftp://<url>`  | Downloaded using wget. Can only be used when anonymous login allowed.  |
 | `lftp@<bookmark>://<path>` | Downloaded using lftp. This option can be used to download files from a private server if you set up a bookmark that has access. |
 | `relative/path`  | Local symlink created to file |
 | `/absolute/path` | Local symlink created to file |
-| `sra://SRRXXXXXX` | NCBI SRA run accession number downloaded with sratools. Eg: SRR2588645 | 
 
 See the `examples` directory of the repository for `data.csv` files you can use for testing and as templates.
 
