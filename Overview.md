@@ -68,9 +68,11 @@ File locations settings are treated in different ways depending on their prefixe
 | ------------- | ------------- |
 | `http://<url>`  | Downloaded using wget   |
 | `https://<url>`  | Downloaded using wget   |
-| `sra://SRRXXXXXX` | Downloaded using sra-tools. An accession number to a **run** in the NCBI SRA must be provided. Ex: SRR2588645 | 
+| `sra://SRRXXXXXX` | Downloaded from the NCBI SRA using sra-tools. An accession number to a **run** in the NCBI SRA must be provided. Ex: SRR2588645 | 
+| `ncbi://SRRXXXXXX` | Downloaded from NCBI GenBank using esearch. An accession number to a nucleotide database record must be provided. Ex: CP050855.1 | 
 | `ftp://<url>`  | Downloaded using wget. Can only be used when anonymous login allowed.  |
 | `lftp@<bookmark>://<path>` | Downloaded using lftp. This option can be used to download files from a private server if you set up a bookmark that has access. |
+| `rclone@<bookmark>://<path>` | Downloaded using rclone. This option can be used to download files from a private server if you set up a bookmark that has access. |
 | `relative/path`  | Local symlink created to file |
 | `/absolute/path` | Local symlink created to file |
 
