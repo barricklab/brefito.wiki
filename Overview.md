@@ -69,7 +69,8 @@ File locations settings are treated in different ways depending on their prefixe
 | `http://<url>`  | Downloaded using wget   |
 | `https://<url>`  | Downloaded using wget   |
 | `sra://SRRXXXXXX` | Downloaded from the NCBI SRA using sra-tools. An accession number to a **run** in the NCBI SRA must be provided. Ex: SRR2588645 | 
-| `ncbi://SRRXXXXXX` | Downloaded from NCBI GenBank using esearch. An accession number to a nucleotide database record must be provided. Ex: CP050855.1 | 
+| `ncbi-genome://GCAXXXXXX` | Downloaded from NCBI GenBank using ncbi-datasets-cli. An accession number to a *genome* database record must be provided. Ex: GCA_004006375.1 | 
+| `ncbi-nt://XXXXXXXXX` | Downloaded from NCBI GenBank using esearch. An accession number to a *nucleotide* database record must be provided.  Ex: CP050855.1 | 
 | `ftp://<url>`  | Downloaded using wget. Can only be used when anonymous login allowed.  |
 | `lftp@<bookmark>://<path>` | Downloaded using lftp. This option can be used to download files from a private server if you set up a bookmark that has access. |
 | `rclone@<bookmark>://<path>` | Downloaded using rclone. This option can be used to download files from a private server if you set up a bookmark that has access. |
