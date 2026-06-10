@@ -134,6 +134,15 @@ Inputs: data.csv, references
 Outputs: annotated-references
 Options: <same options as download-data>
 ```
+### `brefito generate-phylogenetic-trees`
+
+Uses `gdtools PHYLOGENY` command to generate phylogenetic trees for samples based on the mutations called by `breseq`. Note that this workflow will throw an error if more than one reference file is specified, or if no reference is specified. Trees only make sense if mutations in samples have been called against the same reference.
+
+```
+Inputs: data.csv, references
+Outputs: breseq-references/trees
+```
+
 ## Assembling genomes with Autocycler
 
 ### Requirements
