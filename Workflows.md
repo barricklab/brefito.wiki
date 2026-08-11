@@ -98,7 +98,8 @@ Note: Currently, this only works for the reference file in gff3 format. It will 
 ```
 Inputs: data.csv, genome-diffs/*.gd
 Outputs: mutants
-Options: <same options as download-data>
+Options: --config OUTPUT_FORMAT=<string>
+         Choose between FASTA, GBK, or GFF3
 ```
 
 You can use `predict-mutations-breseq-mutants` after this command to re-run _breseq_ using the input reads against the hypothesized mutant genome sequences. If their lists of mutations are correct and complete the output should now show no mutations predicted.
