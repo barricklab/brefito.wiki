@@ -58,9 +58,10 @@ Valid values for `type` are:
 | `illumina` or `illumina-SE`  | Location of a file with single-end (unpaired) Illumina reads.   |
 | `illumina-R1` or `illumina-R2`  | Location of a file with read 1 or read 2, respectively, for a set of paired-end Illumina reads. You must have both an R1 and R2 entry for a sample, if using these types. |
 | `illumina-paired` or `illumina-PE`  |  Locations of two files with read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs unless downloading an SRA run using sra-tools. |
-| `nanopore-hq`  | Location of a file with high-accuracy Oxford Nanopore reads: R10.4.1 flow cells basecalled in super-accuracy (SUP) mode, Q20+, under about 5% error. |
-| `nanopore-raw`  | Location of a file with older, noisier Oxford Nanopore reads: R9.4.1 flow cells, or reads basecalled before Guppy 5 SUP. |
-| `nanopore`  | Location of a file with Oxford Nanopore reads of unstated accuracy. Treated like `nanopore-raw`. |
+| `nanopore-sup`  | Location of a file with Oxford Nanopore reads basecalled with a Dorado super-accuracy (sup) model: R10.4.1 flow cells, Q20+, under about 5% error. |
+| `nanopore-hac`  | Location of a file with Oxford Nanopore reads basecalled with a Dorado high-accuracy (hac) model on R10.4.1 flow cells. `nanopore-hq` means the same thing. |
+| `nanopore-fast`  | Location of a file with noisier Oxford Nanopore reads: basecalled with a Dorado (or Guppy) fast model, or older reads such as those from R9.4.1 flow cells. `nanopore-raw` means the same thing. |
+| `nanopore`  | Location of a file with Oxford Nanopore reads of unstated accuracy. Treated like `nanopore-fast`. |
 | `pacbio-hifi`  | Location of a file with PacBio HiFi (CCS) reads. |
 | `pacbio-clr`  | Location of a file with PacBio continuous long reads (CLR) from RS II or Sequel instruments. |
 | `pacbio`  | Location of a file with PacBio reads of unstated kind. Treated like `pacbio-clr`. |
@@ -68,25 +69,27 @@ Valid values for `type` are:
 
 ### Long-read types
 
-Choose the most specific long-read type that describes your reads. Assemblers and aligners need to be told what kind of long reads they have, and _brefito_ passes each tool the right option for the type you give. If you use plain `nanopore` or `pacbio`, _brefito_ assumes the noisier kind of read. Those settings still work on accurate reads, if not as well, but settings meant for accurate reads can give poor results on noisy ones. So if you have modern R10.4.1 data, label it `nanopore-hq`.
+Choose the most specific long-read type that describes your reads. Assemblers and aligners need to be told what kind of long reads they have, and _brefito_ passes each tool the right option for the type you give. If you use plain `nanopore` or `pacbio`, _brefito_ assumes the noisier kind of read. Those settings still work on accurate reads, if not as well, but settings meant for accurate reads can give poor results on noisy ones. So if you have modern R10.4.1 data, label it `nanopore-hac` or `nanopore-sup`, after the Dorado basecaller model (hac or sup) that called the reads.
+
+The nanopore types follow Dorado's names for its basecaller models: fast, hac and sup. The older names `nanopore-raw` (for `nanopore-fast`) and `nanopore-hq` (for `nanopore-hac`) still work in `data.csv` and mean exactly the same as the new names. Reads given an older name are stored and processed under the new name, e.g. in `nanopore-hac-reads/`.
 
 A sample can have long reads of only one type. If you sequenced the same strain on two platforms or flow cell types, give each set of reads its own sample name.
 
-| | `nanopore`, `nanopore-raw` | `nanopore-hq` | `pacbio`, `pacbio-clr` | `pacbio-hifi` |
-|---|---|---|---|---|
-| minimap2 preset (`align-reads`, `predict-mutations-minimap2-breseq`) | `map-ont` | `lr:hq` | `map-pb` | `map-hifi` |
-| flye (`assemble-flye`, `trycycler-assemble`) | `--nano-raw` | `--nano-hq` | `--pacbio-raw` | `--pacbio-hifi` |
-| canu | `-nanopore` | `-nanopore` | `-pacbio` | `-pacbio-hifi` |
-| `autocycler-assemble` read type | `ont_r9` | `ont_r10` | `pacbio_clr` | `pacbio_hifi` |
-| metaMDBG used by `autocycler-assemble` | no | yes | no | yes |
-| NECAT used by `autocycler-assemble`, `trycycler-assemble` | yes | yes | no | no |
-| Adapter trimming with porechop (`NANOPORE_TRIMMING`) | yes | yes | no | no |
-| breseq `-x` (nanopore mode) | yes | yes | no | no |
-| Default medaka model (`polish-medaka`) | `r941_min_sup_g507` | `r1041_e82_400bps_sup_v4.3.0` | not allowed | not allowed |
+| | `nanopore`, `nanopore-fast` | `nanopore-hac` | `nanopore-sup` | `pacbio`, `pacbio-clr` | `pacbio-hifi` |
+|---|---|---|---|---|---|
+| minimap2 preset (`align-reads`, `predict-mutations-minimap2-breseq`) | `map-ont` | `lr:hq` | `lr:hq` | `map-pb` | `map-hifi` |
+| flye (`assemble-flye`, `trycycler-assemble`) | `--nano-raw` | `--nano-hq` | `--nano-hq` | `--pacbio-raw` | `--pacbio-hifi` |
+| canu | `-nanopore` | `-nanopore` | `-nanopore` | `-pacbio` | `-pacbio-hifi` |
+| `autocycler-assemble` read type | `ont_r9` | `ont_r10` | `ont_r10` | `pacbio_clr` | `pacbio_hifi` |
+| metaMDBG used by `autocycler-assemble` | no | yes | yes | no | yes |
+| NECAT used by `autocycler-assemble`, `trycycler-assemble` | yes | yes | yes | no | no |
+| Adapter trimming with porechop (`NANOPORE_TRIMMING`) | yes | yes | yes | no | no |
+| breseq `-x` (nanopore mode) | yes | yes | yes | no | no |
+| Default medaka model (`polish-medaka`) | `r941_min_sup_g507` | `r1041_e82_400bps_hac_v4.3.0` | `r1041_e82_400bps_sup_v4.3.0` | not allowed | not allowed |
 
-`polish-medaka` only works with nanopore reads. Use Illumina reads to polish assemblies of PacBio samples (`polish-polypolish` or `polish-breseq`). If the default medaka model doesn't match the flow cell and basecaller model of your reads, set `MEDAKA_MODEL`, either for a sample in `data.csv` or for all samples with `--config MEDAKA_MODEL=<model>`. For example, R9.4.1 reads basecalled with SUP are accurate enough for `nanopore-hq` but need an R9.4.1 model. Run `medaka tools list_models` in the medaka environment to see the choices.
+`polish-medaka` only works with nanopore reads. Use Illumina reads to polish assemblies of PacBio samples (`polish-polypolish` or `polish-breseq`). If the default medaka model doesn't match the flow cell and basecaller model of your reads, set `MEDAKA_MODEL`, either for a sample in `data.csv` or for all samples with `--config MEDAKA_MODEL=<model>`. For example, R9.4.1 reads basecalled with a sup model are accurate enough for `nanopore-sup` but need an R9.4.1 model. Run `medaka tools list_models` in the medaka environment to see the choices.
 
-Each long-read type is kept in its own directories, named after the type: `nanopore-hq-reads/`, `nanopore-hq-reads-trimmed/`, `nanopore-hq-reads-filtered/`, and so on. Changing the type of an existing sample's reads therefore reruns the steps that use them.
+Each long-read type is kept in its own directories, named after the type: `nanopore-sup-reads/`, `nanopore-sup-reads-trimmed/`, `nanopore-sup-reads-filtered/`, and so on. Changing the type of an existing sample's reads therefore reruns the steps that use them.
 
 ### Settings
 
@@ -141,9 +144,9 @@ Some options must have the same value for every sample, because they choose whic
 
 ## Running without a data.csv file
 
-If there is no `data.csv`, _brefito_ looks for input files in these directories of the current directory. Each file belongs to the sample named by its file name without the extension, so `nanopore-hq-reads/strain1.fastq.gz` and `references/strain1.gbk` both belong to sample `strain1`.
+If there is no `data.csv`, _brefito_ looks for input files in these directories of the current directory. Each file belongs to the sample named by its file name without the extension, so `nanopore-sup-reads/strain1.fastq.gz` and `references/strain1.gbk` both belong to sample `strain1`.
 
-- `nanopore-reads/`, `nanopore-raw-reads/`, `nanopore-hq-reads/`, `pacbio-reads/`, `pacbio-clr-reads/`, `pacbio-hifi-reads/`: long reads (`*.fastq.gz`), with the type given by the directory name (see [Long-read types](#long-read-types))
+- `nanopore-reads/`, `nanopore-fast-reads/`, `nanopore-hac-reads/`, `nanopore-sup-reads/`, `pacbio-reads/`, `pacbio-clr-reads/`, `pacbio-hifi-reads/`: long reads (`*.fastq.gz`), with the type given by the directory name (see [Long-read types](#long-read-types)). Use the new type names here: _brefito_ stops with an error if it finds reads in `nanopore-raw-reads/` or `nanopore-hq-reads/`, and asks you to rename the directory.
 - `illumina-reads/`: paired-end (`<sample>.R1.fastq.gz` and `<sample>.R2.fastq.gz`) or single-end (`<sample>.fastq.gz`) Illumina reads
 - `assemblies/`: assemblies (`*.fasta`, `*.fna`, `*.fa`)
 - `references/`: reference files (`*.fasta`, `*.fna`, `*.fa`, `*.genbank`, `*.gbk`, `*.gb`, `*.gff`, `*.gff3`)

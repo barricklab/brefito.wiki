@@ -9,7 +9,7 @@ Downloads the files specified in a sample
 ```
 Inputs: data.csv
 Outputs: references, illumina-reads, and one directory per long-read type
-         (nanopore-reads, nanopore-hq-reads, pacbio-hifi-reads, ...)
+         (nanopore-reads, nanopore-sup-reads, pacbio-hifi-reads, ...)
 Options: --config data_csv=<path> (Default is data.csv)
          --resources connections=<int>
 ```
@@ -121,7 +121,7 @@ You can use `predict-mutations-breseq-mutants` after this command to re-run _bre
 
 ### `brefito align-reads`
 
-Generates files that can be loaded in IGV to view sequences (FASTA/FAI), reads (BAM/BAI) and annotations (GFF). Runs minimap2 for long reads, with the preset for their [long-read type](Overview#long-read-types), and bowtie2 for Illumina reads to map them to the provided reference. Long-read BAM files are named after the read type, e.g. `nanopore_reads.<reads>.bam`, `nanopore_hq_reads.<reads>.bam` or `pacbio_hifi_reads.<reads>.bam`.
+Generates files that can be loaded in IGV to view sequences (FASTA/FAI), reads (BAM/BAI) and annotations (GFF). Runs minimap2 for long reads, with the preset for their [long-read type](Overview#long-read-types), and bowtie2 for Illumina reads to map them to the provided reference. Long-read BAM files are named after the read type, e.g. `nanopore_reads.<reads>.bam`, `nanopore_sup_reads.<reads>.bam` or `pacbio_hifi_reads.<reads>.bam`.
 
 ```
 Inputs: data.csv
@@ -185,7 +185,7 @@ Options: --config FLYE_OPTIONS="<options>"
 
 ### `brefito autocycler-assemble`
 
-Use autocycler to generate a consensus assembly for each sample with long reads. Each sample's reads are subsampled into 4 read sets, and each set is assembled with canu, flye, miniasm, NECAT, metaMDBG and raven. autocycler is told the [long-read type](Overview#long-read-types) of the reads. NECAT is used only for nanopore reads, and metaMDBG only for `nanopore-hq` and `pacbio-hifi` reads.
+Use autocycler to generate a consensus assembly for each sample with long reads. Each sample's reads are subsampled into 4 read sets, and each set is assembled with canu, flye, miniasm, NECAT, metaMDBG and raven. autocycler is told the [long-read type](Overview#long-read-types) of the reads. NECAT is used only for nanopore reads, and metaMDBG only for `nanopore-hac`, `nanopore-sup` and `pacbio-hifi` reads.
 
 ```
 Inputs: data.csv
@@ -207,16 +207,17 @@ These workflows correct errors in the assemblies in `assemblies/` (`*.fasta`), u
 
 ### `brefito polish-medaka`
 
-Polishes with the sample's long reads using medaka. Works only with nanopore reads (`nanopore`, `nanopore-raw` or `nanopore-hq`), and stops with an error if any sample has PacBio reads. Uses the filtered long reads, so the trimming and filtering options under [Assembling genomes](#assembling-genomes) apply.
+Polishes with the sample's long reads using medaka. Works only with nanopore reads (`nanopore`, `nanopore-fast`, `nanopore-hac` or `nanopore-sup`), and stops with an error if any sample has PacBio reads. Uses the filtered long reads, so the trimming and filtering options under [Assembling genomes](#assembling-genomes) apply.
 
 ```
 Inputs: data.csv, assemblies/*.fasta
 Outputs: assemblies/{sample}.fasta (polished), assemblies/{sample}.fasta.<n>.medaka
 Options: --config MEDAKA_MODEL=<model>
             medaka model to use. The default depends on the read type: r941_min_sup_g507
-            for nanopore and nanopore-raw reads, r1041_e82_400bps_sup_v4.3.0 for
-            nanopore-hq reads. Set it to match the flow cell and basecaller model of your
-            reads. Can be set per sample in data.csv.
+            for nanopore and nanopore-fast reads, r1041_e82_400bps_hac_v4.3.0 for
+            nanopore-hac reads, r1041_e82_400bps_sup_v4.3.0 for nanopore-sup reads. Set it
+            to match the flow cell and basecaller model of your reads. Can be set per
+            sample in data.csv.
 ```
 
 ### `brefito polish-polypolish`
