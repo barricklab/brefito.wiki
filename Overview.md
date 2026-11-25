@@ -71,7 +71,7 @@ Valid values for `type` are:
 
 Choose the most specific long-read type that describes your reads. Assemblers and aligners need to be told what kind of long reads they have, and _brefito_ passes each tool the right option for the type you give. If you use plain `nanopore` or `pacbio`, _brefito_ assumes the noisier kind of read. Those settings still work on accurate reads, if not as well, but settings meant for accurate reads can give poor results on noisy ones. So if you have modern R10.4.1 data, label it `nanopore-hac` or `nanopore-sup`, after the Dorado basecaller model (hac or sup) that called the reads.
 
-The nanopore types follow Dorado's names for its basecaller models: fast, hac and sup. The older names `nanopore-raw` (for `nanopore-fast`) and `nanopore-hq` (for `nanopore-hac`) still work in `data.csv` and mean exactly the same as the new names. Reads given an older name are stored and processed under the new name, e.g. in `nanopore-hac-reads/`.
+The nanopore types follow Dorado's names for its basecaller models: fast, hac and sup. The older names `nanopore-raw` (for `nanopore-fast`) and `nanopore-hq` (for `nanopore-hac`) still work in `data.csv` and mean exactly the same as the new names. So does `ont` in place of `nanopore` in any of these names: `ont`, `ont-fast`, `ont-hac`, `ont-sup`, `ont-raw` and `ont-hq`. Reads given another name are stored and processed under the `nanopore-` name, e.g. in `nanopore-hac-reads/`.
 
 A sample can have long reads of only one type. If you sequenced the same strain on two platforms or flow cell types, give each set of reads its own sample name.
 
@@ -84,7 +84,7 @@ A sample can have long reads of only one type. If you sequenced the same strain 
 | metaMDBG used by `autocycler-assemble` | no | yes | yes | no | yes |
 | NECAT used by `autocycler-assemble`, `trycycler-assemble` | yes | yes | yes | no | no |
 | Adapter trimming with porechop (`NANOPORE_TRIMMING`) | yes | yes | yes | no | no |
-| breseq `-x` (nanopore mode) | yes | yes | yes | no | no |
+| breseq `-x` (nanopore mode) | yes | no | no | no | no |
 | Default medaka model (`polish-medaka`) | `r941_min_sup_g507` | `r1041_e82_400bps_hac_v4.3.0` | `r1041_e82_400bps_sup_v4.3.0` | not allowed | not allowed |
 
 `polish-medaka` only works with nanopore reads. Use Illumina reads to polish assemblies of PacBio samples (`polish-polypolish` or `polish-breseq`). If the default medaka model doesn't match the flow cell and basecaller model of your reads, set `MEDAKA_MODEL`, either for a sample in `data.csv` or for all samples with `--config MEDAKA_MODEL=<model>`. For example, R9.4.1 reads basecalled with a sup model are accurate enough for `nanopore-sup` but need an R9.4.1 model. Run `medaka tools list_models` in the medaka environment to see the choices.
@@ -146,7 +146,7 @@ Some options must have the same value for every sample, because they choose whic
 
 If there is no `data.csv`, _brefito_ looks for input files in these directories of the current directory. Each file belongs to the sample named by its file name without the extension, so `nanopore-sup-reads/strain1.fastq.gz` and `references/strain1.gbk` both belong to sample `strain1`.
 
-- `nanopore-reads/`, `nanopore-fast-reads/`, `nanopore-hac-reads/`, `nanopore-sup-reads/`, `pacbio-reads/`, `pacbio-clr-reads/`, `pacbio-hifi-reads/`: long reads (`*.fastq.gz`), with the type given by the directory name (see [Long-read types](#long-read-types)). Use the new type names here: _brefito_ stops with an error if it finds reads in `nanopore-raw-reads/` or `nanopore-hq-reads/`, and asks you to rename the directory.
+- `nanopore-reads/`, `nanopore-fast-reads/`, `nanopore-hac-reads/`, `nanopore-sup-reads/`, `pacbio-reads/`, `pacbio-clr-reads/`, `pacbio-hifi-reads/`: long reads (`*.fastq.gz`), with the type given by the directory name (see [Long-read types](#long-read-types)). Use the new type names here: _brefito_ stops with an error if it finds reads in a directory named for a synonym, such as `nanopore-hq-reads/` or `ont-sup-reads/`, and asks you to rename the directory.
 - `illumina-reads/`: paired-end (`<sample>.R1.fastq.gz` and `<sample>.R2.fastq.gz`) or single-end (`<sample>.fastq.gz`) Illumina reads
 - `assemblies/`: assemblies (`*.fasta`, `*.fna`, `*.fa`)
 - `references/`: reference files (`*.fasta`, `*.fna`, `*.fa`, `*.genbank`, `*.gbk`, `*.gb`, `*.gff`, `*.gff3`)

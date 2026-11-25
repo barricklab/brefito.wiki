@@ -64,8 +64,9 @@ Outputs: minimap2-breseq-references/data, minimap2-breseq-references/html, minim
 Options: <same options as predict-mutations-breseq>
          --config NO_DEFAULT_BRESEQ_OPTIONS=<bool>
             Don't pass the default options to breseq. These are
-            "-x --require-match-fraction 0.0" for nanopore reads and
-            "--require-match-fraction 0.0" for PacBio reads.
+            "-x --require-match-fraction 0.0" for nanopore and
+            nanopore-fast reads and "--require-match-fraction 0.0"
+            for nanopore-hac, nanopore-sup and PacBio reads.
 ```
 
 ### `brefito tabulate-ssrs-breseq`
