@@ -28,7 +28,7 @@ These can allow you to globally change certain resources or configuration variab
 
 Each line in the input file specifies a sample and a reference or read file or program option associated with that sample.
 
-By default _brefito_ looks for and uses the file `data.csv` in the current directory, but you can ask it to use a different CSV settings file adding this to
+By default _brefito_ looks for and uses the file `data.csv` in the current directory, but you can ask it to use a different CSV settings file by adding `-d <file>` (or `--data <file>`) to your command.
 
 Here's an example of a `data.csv` file:
 ```
@@ -44,7 +44,7 @@ Now, let's dig in on what goes in each column.
 
 This is just the name of the sample associated with the specified input files and/or options. You will typically have multiple lines for each sample to specify all of its settings.
 
-Currently, you can use the `*` wildcard name for sample when you want a file to be associated with all samples, BUT this must be at the end of the file. (It only gets applied to samples it already knows about when it reads that line.)
+A sample name containing `*`, `?` or `[...]` is a wildcard pattern (shell-style, not a regular expression). The row then applies to every sample matching the pattern that is named exactly somewhere in the file, on lines before or after it. For example, `*` applies a row to all samples and `REL*` to every sample whose name starts with `REL`. _brefito_ warns you about a pattern that matches no samples.
 
 ### Type
 
@@ -58,7 +58,35 @@ Valid values for `type` are:
 | `illumina` or `illumina-SE`  | Location of a file with single-end (unpaired) Illumina reads.   |
 | `illumina-R1` or `illumina-R2`  | Location of a file with read 1 or read 2, respectively, for a set of paired-end Illumina reads. You must have both an R1 and R2 entry for a sample, if using these types. |
 | `illumina-paired` or `illumina-PE`  |  Locations of two files with read 1 and read 2, respectively. You must use `{1\|2}` in the filename where the file with read 1 has "1" and the file with read 2 has "2" where this occurs unless downloading an SRA run using sra-tools. |
-| `nanopore`  | Location of a file with Oxford nanopore long sequencing reads. |
+| `nanopore-hq`  | Location of a file with high-accuracy Oxford Nanopore reads: R10.4.1 flow cells basecalled in super-accuracy (SUP) mode, Q20+, under about 5% error. |
+| `nanopore-raw`  | Location of a file with older, noisier Oxford Nanopore reads: R9.4.1 flow cells, or reads basecalled before Guppy 5 SUP. |
+| `nanopore`  | Location of a file with Oxford Nanopore reads of unstated accuracy. Treated like `nanopore-raw`. |
+| `pacbio-hifi`  | Location of a file with PacBio HiFi (CCS) reads. |
+| `pacbio-clr`  | Location of a file with PacBio continuous long reads (CLR) from RS II or Sequel instruments. |
+| `pacbio`  | Location of a file with PacBio reads of unstated kind. Treated like `pacbio-clr`. |
+| _any option name_ | Sets that workflow option for this sample, for example `BRESEQ_OPTIONS`. See [Per-sample options](#per-sample-options) below. |
+
+### Long-read types
+
+Choose the most specific long-read type that describes your reads. Assemblers and aligners need to be told what kind of long reads they have, and _brefito_ passes each tool the right option for the type you give. If you use plain `nanopore` or `pacbio`, _brefito_ assumes the noisier kind of read. Those settings still work on accurate reads, if not as well, but settings meant for accurate reads can give poor results on noisy ones. So if you have modern R10.4.1 data, label it `nanopore-hq`.
+
+A sample can have long reads of only one type. If you sequenced the same strain on two platforms or flow cell types, give each set of reads its own sample name.
+
+| | `nanopore`, `nanopore-raw` | `nanopore-hq` | `pacbio`, `pacbio-clr` | `pacbio-hifi` |
+|---|---|---|---|---|
+| minimap2 preset (`align-reads`, `predict-mutations-minimap2-breseq`) | `map-ont` | `lr:hq` | `map-pb` | `map-hifi` |
+| flye (`assemble-flye`, `trycycler-assemble`) | `--nano-raw` | `--nano-hq` | `--pacbio-raw` | `--pacbio-hifi` |
+| canu | `-nanopore` | `-nanopore` | `-pacbio` | `-pacbio-hifi` |
+| `autocycler-assemble` read type | `ont_r9` | `ont_r10` | `pacbio_clr` | `pacbio_hifi` |
+| metaMDBG used by `autocycler-assemble` | no | yes | no | yes |
+| NECAT used by `autocycler-assemble`, `trycycler-assemble` | yes | yes | no | no |
+| Adapter trimming with porechop (`NANOPORE_TRIMMING`) | yes | yes | no | no |
+| breseq `-x` (nanopore mode) | yes | yes | no | no |
+| Default medaka model (`polish-medaka`) | `r941_min_sup_g507` | `r1041_e82_400bps_sup_v4.3.0` | not allowed | not allowed |
+
+`polish-medaka` only works with nanopore reads. Use Illumina reads to polish assemblies of PacBio samples (`polish-polypolish` or `polish-breseq`). If the default medaka model doesn't match the flow cell and basecaller model of your reads, set `MEDAKA_MODEL`, either for a sample in `data.csv` or for all samples with `--config MEDAKA_MODEL=<model>`. For example, R9.4.1 reads basecalled with SUP are accurate enough for `nanopore-hq` but need an R9.4.1 model. Run `medaka tools list_models` in the medaka environment to see the choices.
+
+Each long-read type is kept in its own directories, named after the type: `nanopore-hq-reads/`, `nanopore-hq-reads-trimmed/`, `nanopore-hq-reads-filtered/`, and so on. Changing the type of an existing sample's reads therefore reruns the steps that use them.
 
 ### Settings
 
@@ -68,7 +96,7 @@ File locations settings are treated in different ways depending on their prefixe
 | ------------- | ------------- |
 | `http://<url>`  | Downloaded using wget   |
 | `https://<url>`  | Downloaded using wget   |
-| `sra://SRRXXXXXX` | Downloaded from the NCBI SRA using sra-tools. An accession number to a **run** in the NCBI SRA must be provided. Ex: SRR2588645 | 
+| `sra://SRRXXXXXX` | Downloaded from the NCBI SRA using sra-tools. An accession number to a **run** must be provided: `SRR…` (NCBI SRA), `ERR…` (ENA) or `DRR…` (DDBJ), since the SRA serves all three. Ex: SRR2588645 | 
 | `ncbi-genome://GCAXXXXXX` | Downloaded from NCBI GenBank using ncbi-datasets-cli. An accession number to a *genome* database record must be provided. Ex: GCA_004006375.1 | 
 | `ncbi-nt://XXXXXXXXX` | Downloaded from NCBI GenBank using esearch. An accession number to a *nucleotide* database record must be provided.  Ex: CP050855.1 | 
 | `ftp://<url>`  | Downloaded using wget. Can only be used when anonymous login allowed.  |
@@ -86,6 +114,39 @@ For the common use case in which you already have all of the input files downloa
 **Read files** must be in gzipped FASTQ format and have filenames of the form `*.fastq.gz`. 
 
 **Reference files** can be in FASTA (`*.fasta`, `*.fna`, `*.fa` filenames), GenBank (`*.genbank`, `*.gbk`, `*.gb` filenames), or GFF3 (`*.gff`, `*.gff3` filenames) format. Workflows that require FASTA files will generally automatically convert from the other formats.
+
+### Per-sample options
+
+Any option you could give with `--config NAME=VALUE` can also be set for individual samples in `data.csv`. Put the option name in the `type` column (upper or lower case) and its value in the `setting` column:
+
+```
+sample,type,setting
+*,BRESEQ_OPTIONS,--brief-html-output
+REL1166A,BRESEQ_OPTIONS,--polymorphism-mode
+REL*,BRESEQ_OPTIONS_ADD,--junction-only
+REL1166A,NO_DEFAULT_BRESEQ_OPTIONS,
+```
+
+The value for each sample is worked out like this:
+
+1. Start from the workflow's default.
+2. A row for the option replaces the default. A row naming the sample exactly wins over a wildcard row like `*`. Among rows of the same kind, the later row wins.
+3. Every matching row for `<NAME>_ADD` (here `BRESEQ_OPTIONS_ADD`) is added after that, in file order.
+4. `--config NAME=VALUE` on the command line replaces all of the above for every sample. _brefito_ prints a warning listing the samples whose `data.csv` setting it overrode.
+5. `--config-add NAME=VALUE` (the same as `--config NAME_ADD=VALUE`) puts the value in front of the result instead of replacing it.
+
+For on/off options such as `NO_DEFAULT_BRESEQ_OPTIONS`, an empty setting means on, and `0`, `false`, `no` or `off` means off.
+
+Some options must have the same value for every sample, because they choose which steps run or name output files. Examples are `NANOPORE_TRIMMING`, `NANOPORE_FILTERING`, `ILLUMINA_TRIMMING` and thread counts. _brefito_ accepts a per-sample `data.csv` value for these only if all samples it applies to agree, and stops with an error otherwise.
+
+## Running without a data.csv file
+
+If there is no `data.csv`, _brefito_ looks for input files in these directories of the current directory. Each file belongs to the sample named by its file name without the extension, so `nanopore-hq-reads/strain1.fastq.gz` and `references/strain1.gbk` both belong to sample `strain1`.
+
+- `nanopore-reads/`, `nanopore-raw-reads/`, `nanopore-hq-reads/`, `pacbio-reads/`, `pacbio-clr-reads/`, `pacbio-hifi-reads/`: long reads (`*.fastq.gz`), with the type given by the directory name (see [Long-read types](#long-read-types))
+- `illumina-reads/`: paired-end (`<sample>.R1.fastq.gz` and `<sample>.R2.fastq.gz`) or single-end (`<sample>.fastq.gz`) Illumina reads
+- `assemblies/`: assemblies (`*.fasta`, `*.fna`, `*.fa`)
+- `references/`: reference files (`*.fasta`, `*.fna`, `*.fa`, `*.genbank`, `*.gbk`, `*.gb`, `*.gff`, `*.gff3`)
 
 ## Using a different directory of reference sequences
 
